@@ -265,3 +265,10 @@ permanent always-on-top behavior anywhere.
 ## License
 
 Proprietary freeware — free to use, source not published. See `LICENSE`.
+
+## Support Development
+
+If you find our utilities useful, you can support continued development
+through Ko-fi. Contributions are entirely optional.
+
+https://ko-fi.com/holisticdataprojects
