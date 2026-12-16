@@ -1,13 +1,46 @@
 # Changelog
 
+## v0.2.7 — Native macOS application
+
+- **Native macOS application** (Apple Silicon): a Swift/AppKit desktop
+  shell hosting the same engine and interface as Windows — own window,
+  own Dock icon, not a browser tab. Native folder/file dialogs,
+  single-instance enforcement (a second launch brings the running
+  window to the front), light/dark appearance, clean shutdown.
+- Real hard-link-aware recoverable-storage accounting on macOS
+  (previously Windows-only).
+- Ad-hoc signed only for this beta (no Apple Developer ID, no
+  notarization) — see the Gatekeeper note in `README.md`.
+
+## v0.2.6 — Folder navigation, library management and comparison
+
+- **Folder navigation sidebar**, shared across the Media Library and
+  Duplicates views: an expandable folder tree with per-folder file and
+  confirmed-duplicate counts, search, and multi-folder selection.
+  Selecting a folder filters the current view immediately — it never
+  triggers a rescan.
+- **Copies column** on the Duplicates table: shows how many files
+  share a row's confirmed match across the entire scanned inventory,
+  regardless of the current folder filter — click it to open a panel
+  listing every copy with its path, folder, format, size and bitrate.
+- Three ways to view duplicates: Entire Library, Selected Folders (the
+  sidebar), and a new **Compare Two Folders** dialog — pick any two
+  folders (or Virtual Collections), with an In Both / Only in A / Only
+  in B / Unverified breakdown. A file with no confirmed SHA-256 match
+  yet is always shown as Unverified, never guessed as unique to one
+  side.
+- **Virtual Collections**: group existing scanned folders under a name
+  (e.g. "High Resolution") without moving anything — create, rename,
+  edit, delete; use a collection anywhere a real folder selection
+  works.
+
 ## v0.2.5-beta — Public Beta release packaging
 
 No functional changes from v0.2.5. Release-prep only:
 
 - Real application icon (`icons/mdu.ico`): the gold tadpole mark,
-  replacing the placeholder colored circle. Matches the "Tadpole / in
-  development" lifecycle color used for this app on holisticdata.com
-  (`#E8B923` fill, `#7A5C00` outline).
+  replacing the placeholder colored circle (`#E8B923` fill, `#7A5C00`
+  outline).
 - "Public Beta" badge added next to the app name in the UI header, and to
   the exe's own file description/product name (`winres.json`), which was
   also bumped from a stale `0.2.1.0` to match the real `0.2.5` release.
@@ -176,8 +209,8 @@ matching rules were classifying unrelated recordings as duplicates.
 - **Shared frontend table engine**: new `portable-ui/shared-table.js`,
   a generic sort/column-visibility/resize/selection engine with zero
   audio-specific knowledge, used by both the Library tab and the new
-  Duplicates flat table — the frontend half of the shared-core split
-  `CORE_ARCHITECTURE.md` already documents on the Go side.
+  Duplicates flat table — the frontend half of the same shared-core/
+  app-specific split already in place on the Go side.
 - Dynamic format selector (section 4) was audited and found already
   correct from v0.2.0/v0.2.1 — no changes needed.
 
@@ -248,8 +281,8 @@ scanning/hashing engine, generic over a `Scanner[T]`), `internal/audio`
 (the audio-specific module — formats, tag readers, duplicate analysis),
 `internal/platform` (OS adapters — folder picker, registry), `internal/
 appsettings` (generic settings persistence), `internal/sqlitereader`
-(portable SQLite reader). See `CORE_ARCHITECTURE.md` for the full package
-map and what's shared vs. app-specific, and why.
+(portable SQLite reader) — internal packages only, not part of this
+public release's published assets.
 
 Fixed the previously-noted stalled-network-root + cancellation
 limitation as part of the scanner extraction: roots now walk
@@ -264,9 +297,9 @@ the real build. Reviewed every `unsafe.Pointer` site go vet flags (5
 total): all are genuine false positives (COM/OS-native memory, not Go
 heap), documented inline, none rewritten without cause.
 
-`internal/corefs` and `internal/audio` both compile under `GOOS=darwin
-GOARCH=arm64` (verified) — no macOS app was built or attempted; see
-`CORE_ARCHITECTURE.md`.
+`internal/corefs` and `internal/audio` both compiled under `GOOS=darwin
+GOARCH=arm64` at the time (verified) — the native macOS application
+itself followed later, see v0.2.7 above.
 
 User-visible behavior, settings path, and the HTTP API's JSON shapes are
 all unchanged — this is a refactor, verified byte-for-byte against the

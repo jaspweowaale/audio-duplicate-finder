@@ -1,59 +1,69 @@
 # Audio Duplicate Finder
 
-Publisher: Holistic Data &middot; Version: 0.2.5 &middot; **Public Beta**
+Publisher: Holistic Data &middot; Version: 0.2.7 &middot; **Public Beta**
 
-A portable Windows **desktop application** (not a browser tab) for finding
-potential duplicate audio files across local drives, external drives,
-mapped network drives, and UNC paths. **Strictly read-only** towards media
-files: no delete, move, rename, tag-write, or conversion exists anywhere
-in this application, in any version to date.
+A portable **desktop application** (not a browser tab) for Windows and
+macOS, for finding potential duplicate audio files across local drives,
+external drives, mapped network drives, UNC paths, and mounted network
+volumes. **Strictly read-only** towards media files: no delete, move,
+rename, tag-write, or conversion exists anywhere in this application,
+in any version to date.
 
-This release is **Simple Mode only** — local SHA-256 exact-duplicate
-verification, no additional analysis models, minimal configuration.
+**Duplicate verification identifies byte-identical files using SHA-256
+content hashing.** This confirms two files are exact copies of each
+other — it does not detect different encodes, bitrates, or masterings
+of the same recording (see "Duplicate detection" below for why).
 Filenames, artists, albums, and titles are display/search/filter
-attributes only; they are never used to classify files as duplicates (see
-"Duplicate detection" below for why). **Advanced Mode** (optional local
-content recognition/automatic tagging) is a future direction, not
-implemented here.
+attributes only; they are never used to classify files as duplicates.
 
 > **Source code is not published.** This repository hosts release
 > binaries and documentation only. See `LICENSE`.
 
 ## Download
 
-See the [Releases](../../releases) page for the latest Windows build, its
-SHA-256 checksum, and full release notes.
+See the [Releases](../../releases) page for the latest Windows and
+macOS builds, their SHA-256 checksums, and full release notes.
 
 - **Windows x64**: available now.
-- **macOS**: planned, not yet available.
+- **macOS (Apple Silicon)**: available now.
 
 ## Running it
 
-Extract the ZIP and run the executable — **both files together**, same
-folder:
+**Windows** — extract the ZIP and run the executable, **both files
+together**, same folder:
 
 ```
 mediaduplicateutility.exe
 WebView2Loader.dll
 ```
 
-This opens the application's own window (its own taskbar entry, its own
-Alt+Tab identity, title "Audio Duplicate Finder") — no browser tab is
-created, and it doesn't touch your default browser or its settings.
-Launching it again while it's already running brings the existing window
-to the front instead of opening a second instance. Closing the window
-shuts the backend down cleanly; if a scan is in progress, it asks for
-confirmation first. No install, no admin rights, no files are written
-outside the app's own folder and
+No install, no admin rights, no files written outside the app's own
+folder and
 `%LOCALAPPDATA%\Holistic Data\Media Duplicate Utility\`.
 
 ### Windows SmartScreen warning on first launch
 
 This beta is not code-signed, so Windows SmartScreen will show "Windows
 protected your PC" the first time you run the downloaded exe — this is
-standard behavior for any unsigned app from a new publisher, not a sign of
-a problem with the app itself. Click **More info**, then **Run anyway**.
-SmartScreen only prompts like this on the first run of a given build.
+standard behavior for any unsigned app from a new publisher, not a sign
+of a problem with the app itself. Click **More info**, then **Run
+anyway**. SmartScreen only prompts like this on the first run of a
+given build.
+
+**macOS** — extract the ZIP and move `Audio Duplicate Finder.app`
+wherever you like (e.g. `/Applications`), then open it. No install, no
+admin rights, no files written outside the app's own folder and
+`~/Library/Application Support/Holistic Data/Media Duplicate Utility/`.
+
+### macOS Gatekeeper warning on first launch
+
+This beta is signed with an ad-hoc signature only — no Apple Developer
+ID, no notarization — so Gatekeeper will initially refuse to open it.
+**Right-click (or Control-click) the app and choose Open**, then
+confirm in the dialog that appears. This is Apple's standard override
+for apps distributed outside the App Store/notarization pipeline, not
+a sign of a problem with the app itself, and only prompts on the first
+launch of a given build.
 
 ### Privacy
 
@@ -63,21 +73,44 @@ reachable from the network). It is strictly read-only towards your media
 files — no delete, move, rename, tag-write, or conversion exists anywhere
 in this application, in any version to date.
 
+## What's new in v0.2.7
+
+- **Native macOS application**, alongside the existing Windows app —
+  same engine, same interface, same privacy guarantees.
+- **Folder navigation sidebar**, shared across the Media Library and
+  Duplicates views: an expandable folder tree with per-folder file and
+  confirmed-duplicate counts, search, and multi-folder selection.
+  Selecting a folder filters the current view immediately — it never
+  triggers a rescan.
+- **Virtual Collections** — group existing scanned folders under a
+  name (e.g. "High Resolution") without moving anything; use a
+  collection anywhere a real folder selection works.
+- **Compare Two Folders** — pick any two folders (or collections) and
+  see an In Both / Only in A / Only in B / Unverified breakdown. A file
+  with no confirmed SHA-256 match yet is always shown as Unverified,
+  never guessed as unique to one side.
+- A clickable **Copies** column on the Duplicates table opens a panel
+  listing every confirmed copy of a file across your entire scanned
+  collection, regardless of the current folder filter.
+
 ## Settings persistence
 
-Theme, default folder, favourite locations, previous scan locations, and
-dismissed suggestions are stored in
-`%LOCALAPPDATA%\Holistic Data\Media Duplicate Utility\settings.json`,
-written atomically (temp file + rename).
+Theme, default folder, favourite locations, previous scan locations,
+virtual collections, and dismissed suggestions are stored in a real
+settings file on disk, written atomically (temp file + rename) —
+`%LOCALAPPDATA%\Holistic Data\Media Duplicate Utility\settings.json` on
+Windows, `~/Library/Application Support/Holistic Data/Media Duplicate
+Utility/settings.json` on macOS.
 
 ## Detected Media Libraries
 
 A collapsible section under Scan Locations, populated automatically and
 asynchronously on load. Strictly read-only and suggestion-only: nothing
 is ever scanned, launched, or modified automatically — every suggestion
-requires an explicit "Add to Scan" click. Three confidence tiers
-(verified/suggested default/unknown) — see the in-app hints for what each
-means.
+requires an explicit "Add to Scan" click. On Windows this checks the
+Music known folder, the Windows Music Library, foobar2000's own
+library database, and (less certainly) iTunes; on macOS this currently
+checks the default `~/Music` folder only.
 
 ## Recognized audio formats
 
@@ -115,7 +148,7 @@ unsupported-reader, read-error, or filename-derived — kept strictly
 separate from a filename-based title guess, which is never written into
 the real Title/Artist fields.
 
-**DXD**: not a distinct container — DXD-rate PCM (≥352.8kHz) inside a WAV
+**DXD**: not a distinct container — DXD-rate PCM (&ge;352.8kHz) inside a WAV
 or AIFF file is detected and classified under the existing
 "High-resolution" quality tag, since that's what it actually is at the
 file-format level. **SACD ISO / CUE sheets**: `.iso` and `.cue` are
@@ -129,9 +162,7 @@ either unreliably would risk presenting guessed data as fact.
 
 **SHA-256 content hashing is the only thing that can classify files as
 duplicates.** Filenames, artists, albums, and titles are display/search/
-filter attributes only, never a duplicate-detection signal — an earlier
-internal iteration that also matched on filename/tag similarity was found
-to incorrectly group unrelated recordings, and was removed. File size is
+filter attributes only, never a duplicate-detection signal. File size is
 used only as a candidate-bucketing optimization — never itself a
 classification. A file is either in a **confirmed** group (every member
 shares one SHA-256) or it isn't a duplicate at all; there is no
@@ -142,7 +173,8 @@ implemented.
 Every file that lands in a confirmed group gets a short **Match ID**
 (the group's SHA-256, truncated for display) so related files stay
 identifiable even when the results table is sorted by an unrelated
-column.
+column, and a **Copies** count showing how many confirmed copies exist
+across the entire scanned collection.
 
 **Results presentation**: the Duplicates tab's default view is a
 continuous, sortable table of every scanned file (not just duplicates) —
@@ -150,9 +182,11 @@ full column sort (ascending/descending, numeric/duration-aware, always-
 visible sort arrows), sticky headers, resizable and user-hideable
 columns (persisted), and non-destructive selection that survives sorting
 and filtering. Four category tabs (All files / Exact duplicates / File
-issues / Selected files) filter it with live counts. An optional "Group
-matching files" toggle switches to the previous expandable-group
-presentation for anyone who prefers it.
+issues / Selected files) filter it with live counts, and the folder
+navigation sidebar adds a fifth dimension — filter to one or more
+folders, a Virtual Collection, or compare two folders directly. An
+optional "Group matching files" toggle switches to the previous
+expandable-group presentation for anyone who prefers it.
 
 The Duplicates tab's comparison filters (same/different format, 3+
 formats, same/different folder, specific format-pair chips) are all
@@ -189,11 +223,14 @@ is never claimed without a genuinely malformed header as evidence
 
 ## Native application window
 
-Independent window (own taskbar entry, Alt+Tab entry, title bar, icon)
-hosting an embedded Microsoft Edge WebView2 renderer. Single-instance
-enforcement, remembered window position/size/maximized state, a sensible
-minimum window size, and a scan-in-progress confirmation on close. No
-permanent always-on-top behavior anywhere.
+Independent window (own taskbar/Dock entry, title bar, icon) hosting an
+embedded renderer — Microsoft Edge WebView2 on Windows, WKWebView on
+macOS. Single-instance enforcement (a second launch brings the running
+window to the front instead of opening a duplicate), remembered window
+position/size, a sensible minimum window size, and a scan-in-progress
+confirmation on close. Light and dark appearance follow your system
+theme or the app's own in-app toggle. No permanent always-on-top
+behavior anywhere.
 
 ## Known limitations
 
@@ -213,9 +250,11 @@ permanent always-on-top behavior anywhere.
   not parsed into individual tracks.
 - No charts/treemaps — Statistics tab is interactive tables by design.
 - Single scan at a time; starting a new scan replaces the previous results.
-- No per-app icons in the Detected Media Libraries list.
-- This is an unsigned beta build — Windows SmartScreen will show a warning
-  on first launch (see above); not a defect.
+- Both builds are unsigned betas: Windows SmartScreen and macOS
+  Gatekeeper each show a one-time warning on first launch (see above) —
+  not a defect.
+- macOS: Automatic Media Library Discovery currently checks `~/Music`
+  only (Windows also checks foobar2000/iTunes).
 - iTunes `iTunes Library.xml` parsing is implemented against the
   documented Apple plist-XML structure but not empirically tested against
   a real file. MediaMonkey, MusicBee, Spotify, and the Microsoft Store
@@ -254,13 +293,13 @@ permanent always-on-top behavior anywhere.
 
 ## Backlog (recorded, not implemented)
 
-- Code signing / notarization (Windows and, later, macOS) — this beta
-  ships unsigned.
+- Code signing and notarization for both Windows and macOS — both betas
+  ship unsigned/ad-hoc signed.
 - Acoustic fingerprinting and decoded-audio quality comparison.
-- Advanced Mode: optional locally-installed analysis components.
+- Optional, locally-installed analysis components beyond the current
+  Simple Mode.
 - Safe cleanup and recovery (backup/quarantine before any destructive
   operation) — this version remains strictly read-only.
-- macOS build — planned.
 
 ## License
 
